@@ -2,7 +2,7 @@
 
 This is the testing repo for Meridian. New ideas get tried here. They can break, change, or get thrown away.
 
-Lab `main` was updated 2026-11-19. The lab release AppImage is that same day’s image: it ships an LGPL ffmpeg for mood analysis, and its aubio build does not need host `libx264`. The sky zooms in stops without moving stars. The time bar marks the stretches that listen used. Download it from the [releases page](https://github.com/dark1ltg/Meridian-lab/releases).
+Lab `main` was updated 2026-12-06. The lab release AppImage is that same day’s image: it ships an LGPL ffmpeg for mood analysis, and its aubio build does not need host `libx264`. The sky zooms in stops without moving stars. The time bar marks the stretches that listen used. The four lists split how much a song matters to you from whether it fits this moment. Download it from the [releases page](https://github.com/dark1ltg/Meridian-lab/releases).
 
 Meridian turns your music library into a night sky. Each song is a star. Left to right is mood, from shadow to glow. Bottom to top is energy, from still to moving.
 
@@ -10,10 +10,10 @@ The time bar under the song has a quiet tick for each stretch the short listen a
 
 Drag the lens to the part of the sky you feel like. The four lists beside the map fill with the songs under that lens:
 
-- **NOW** — play these
-- **DEEP** — stay with this mood
-- **FILL** — songs that fit in between
-- **SHELF** — keep these nearby, not yet
+- **NOW** — matters to you and fits this moment
+- **DEEP** — matters to you, but not right now
+- **FILL** — fits this moment, lighter weight
+- **SHELF** — parked nearby
 
 When that neighborhood feels right, press **Renew**. That commits the queue.
 

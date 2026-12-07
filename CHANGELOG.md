@@ -1,10 +1,18 @@
 # Changelog
 
-All notable Meridian releases are listed here. The stable AppImage is on [Meridian releases](https://github.com/dark1ltg/Meridian/releases). The lab AppImage is on [Meridian-lab releases](https://github.com/dark1ltg/Meridian-lab/releases). The lab v1.3.6 AppImage was refreshed 2026-11-19 and points at `61478807c1356bb5f7211fcbe8714908d283dd32`. The stable dark1ltg/Meridian v1.3.6 download is still the October 18, 2026 file.
+All notable Meridian releases are listed here. The stable AppImage is on [Meridian releases](https://github.com/dark1ltg/Meridian/releases). The lab AppImage is on [Meridian-lab releases](https://github.com/dark1ltg/Meridian-lab/releases). The lab v1.3.6 AppImage was refreshed 2026-12-06 and points at the lab `main` tip that day. The stable dark1ltg/Meridian v1.3.6 download is still the October 18, 2026 file.
 
-## [1.3.6](https://github.com/dark1ltg/Meridian-lab/releases/tag/v1.3.6) — 2026-09-10 (AppImage refreshed 2026-11-19)
+## [1.3.6](https://github.com/dark1ltg/Meridian-lab/releases/tag/v1.3.6) — 2026-09-10 (AppImage refreshed 2026-12-06)
 
-Version stays **1.3.6**. This refresh keeps the small LGPL ffmpeg, the time-bar ticks, and a star for every imported song. The sky zooms in stops and does not move a star to unstack. A close star shows its name, and brightness shows how sure the spot is. Agreeing tastes do not raise confidence. A song far from a tight album keeps the confidence the listen gave it. It keeps the more honest listen, the more careful queue, and the earlier path-to-9 / dual-worker / map-completeness work.
+Version stays **1.3.6**. This refresh keeps the small LGPL ffmpeg, the time-bar ticks, and a star for every imported song. The sky zooms in stops and does not move a star to unstack. A close star shows its name, and brightness shows how sure the spot is. Agreeing tastes do not raise confidence. A song far from a tight album keeps the confidence the listen gave it. The four lists beside the map now split **importance** (how much a song matters to you) from **urgency** (whether it fits this moment), matching Android. It keeps the more honest listen, the more careful queue, and the earlier path-to-9 / dual-worker / map-completeness work.
+
+### Lab, published 2026-12-06
+
+These are on lab `main`. The lab AppImage published that day is stamped 2026-12-06 (America/New_York) on the [Meridian-lab releases page](https://github.com/dark1ltg/Meridian-lab/releases).
+
+- The listen matrix uses both **importance** and **urgency**. Distance to the lens still picks the neighborhood; then NOW mismatches are corrected: important-but-not-now waits in DEEP, light-but-right-now can land in FILL. Pins stay in NOW. Loved songs can wait in DEEP but are not dumped into FILL.
+- Urgency softens when the song fights the mode (calm under Charge, kinetic under Dim) or was just heard in the last two hours. Ranking mixes fit, importance, and urgency so “right now” actually moves the lists and the queue.
+- Why-this-track copy names importance and urgency for each box.
 
 ### Analysis & honesty (this AppImage)
 
@@ -45,7 +53,7 @@ Version stays **1.3.6**. This refresh keeps the small LGPL ffmpeg, the time-bar 
 
 ### Lab, published 2026-11-19
 
-These are on lab `main`. The lab AppImage published that day was built from `61478807c1356bb5f7211fcbe8714908d283dd32` on 2026-11-19 (America/New_York) and is on the [Meridian-lab releases page](https://github.com/dark1ltg/Meridian-lab/releases). The date stamped on that image is that same Eastern Time day.
+These are on lab `main`. The lab AppImage published that day was built from `61478807c1356bb5f7211fcbe8714908d283dd32` on 2026-11-19 (America/New_York). The 2026-12-06 refresh replaced that download. The date stamped on that image was that same Eastern Time day.
 
 - A close star shows its name. It does not show a second line for sure, partial, unsure, “no listen”, pinned, or playing. Brightness shows how sure the spot is. A pin and the playing song stay brighter. There is no card on the star.
 - When the opening, middle, and end of a listen agree, that does not change confidence. The spot stays put.

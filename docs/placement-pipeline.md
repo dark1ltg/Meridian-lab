@@ -1,6 +1,6 @@
 # How stars get placed (placement)
 
-This guide explains, in plain language, how Meridian decides **where a song’s star sits** on the mood map. It matches lab `main` as of 2026-11-19.
+This guide explains, in plain language, how Meridian decides **where a song’s star sits** on the mood map. It matches lab `main` as of 2026-12-06.
 
 For how it takes the short listen, see [How Meridian listens](audio-analysis-pipeline.md).
 
@@ -120,7 +120,7 @@ While you listen, finishes and skips can gently nudge **unpinned** stars relativ
 That nudge is drawn as a short slide. A pewter ghost stays on the old spot for about a second. Clicks follow the moving star. A press during the slide keeps the star on the sky. Constellation lines, neighborhood tiles, and the queue path aim at the new spot when the slide starts. A **pin does not slide**.  
 Choosing a search result moves the lens, which was already allowed. A short cool line shows the trip, then fades. That line is not the queue path. If the lens is already on that song, no line is drawn.  
 Zoom does not move a star to unstack it. A pin stays, and songs on one exact spot stay one dot. Under 1.6× the wide picture shows that spot as one dot and a count, with the coarse neighborhood lines visible and no names. From 1.6× to 2.4× one sharper picture of the patch stays. It uses the same places as the wide sky. The coarse lines fade across that band and are gone at 2.4×. Finer neighborhood lines are not drawn. A pile is still one dot and a count. The dot under the pointer can show a short name. Clicking a pile zooms closer. Stars cannot be grabbed in that band, including while a pinch is in progress. At 2.4× the count fades and the songs become real stars on the spots they already had. Names are dim then and readable by 2.6×. Each close star shows its name. Brightness shows how sure the spot is. A pin and the playing song stay brighter. Artist and album stay off the star. The zoom stops at 5×. From 2.6× to 5× the same stars stay put, so a loose cluster opens up on screen. The 220 live stars are the cluster under the lens. The wide picture is cut out of that cluster. The edges of the view stay the picture. You can drag a settled close star. A pinch that starts up close keeps those stars on the sky until you let go. While the pinch moves, the pile fades and those stars cannot be dragged. When you let go before the close view, the picture is whole again. The star under the pointer brightens on the wide sky too. A small move of a search match updates its glow. A sliding star is left out of the detail picture. Pinning a song, or the song that starts playing, updates that one star. The rest of the sky stays as it was. Stars packed together draw dimmer. The song that is playing, a pin, and the star under the pointer stay bright.  
-The matrix and context queue use those positions to pick “what’s near the lens” — that’s ranking, not a brand-new analyze.
+The matrix and context queue use those positions to pick “what’s near the lens” — that’s ranking, not a brand-new analyze. Nearness seeds the four boxes; **importance** (loved, plays, finishes) and **urgency** (this moment: mode fit, skip pressure, just-heard) then sort and correct NOW / DEEP / FILL the same way as Meridian on Android.
 
 ## Where the code lives (if you care)
 
@@ -130,4 +130,4 @@ The matrix and context queue use those positions to pick “what’s near the le
 | `meridian/acoustic.py` | Short-listen measurements |
 | `meridian/library.py` | Save, tidy, listen nudges |
 | `meridian/ui/mood_map.py` | Draw the stars |
-| `meridian/queue_engine.py` | Queue from lens distance (uses placement; doesn’t create it) |
+| `meridian/queue_engine.py` | Queue from lens distance + importance/urgency (uses placement; doesn’t create it) |
