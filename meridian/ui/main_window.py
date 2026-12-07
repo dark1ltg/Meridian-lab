@@ -646,14 +646,23 @@ class MainWindow(QMainWindow):
             q = ranked.quadrant
             fit_pct = f"{ranked.fit:.0%}"
             imp_pct = f"{ranked.importance:.0%}"
+            urg_pct = f"{ranked.urgency:.0%}"
             if q == Quadrant.NOW:
-                lines.append(f"NOW — closest to the lens ({fit_pct} fit), high importance ({imp_pct})")
+                lines.append(
+                    f"NOW — important and right now ({imp_pct} importance, {urg_pct} urgency, {fit_pct} fit)"
+                )
             elif q == Quadrant.DEEP:
-                lines.append(f"DEEP — important ({imp_pct}) but just outside the lens core")
+                lines.append(
+                    f"DEEP — important but not this moment ({imp_pct} importance, {urg_pct} urgency)"
+                )
             elif q == Quadrant.FILL:
-                lines.append(f"FILL — near the lens ({fit_pct} fit) but lower importance ({imp_pct})")
+                lines.append(
+                    f"FILL — this moment, lighter weight ({urg_pct} urgency, {imp_pct} importance, {fit_pct} fit)"
+                )
             else:
-                lines.append(f"SHELF — outside the lens area ({fit_pct} fit, {imp_pct} importance)")
+                lines.append(
+                    f"SHELF — parked ({fit_pct} fit, {imp_pct} importance, {urg_pct} urgency)"
+                )
             reasons = []
             if track.loved:
                 reasons.append("♥ loved — boosted importance")

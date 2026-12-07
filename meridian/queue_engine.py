@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import time
 from dataclasses import dataclass, field
 from enum import Enum
 from math import exp, hypot
@@ -79,6 +80,11 @@ class QueuePlan:
 # Below this, steer is "low" — seed/intro/failed listens stay out of NOW unless
 # pinned/loved, or NOW would otherwise be empty (backfill).
 STEER_LOW = 0.20
+# Overlay after distance rings: high catalog weight vs play-this-now.
+_IMPORTANCE_HIGH = 0.42
+_URGENCY_LOW = 0.48
+_URGENCY_HIGH = 0.52
+_RECENT_PLAYED_S = 2 * 60 * 60
 
 
 def effective_steer_weight(track: Track) -> float:
@@ -145,7 +151,7 @@ def _album_key(track: Track) -> str:
 
 
 def _base_score(item: RankedTrack) -> float:
-    return item.fit * 0.7 + item.importance * 0.3
+    return item.fit * 0.6 + item.importance * 0.3 + item.urgency * 0.1
 
 
 def preferred_pool_size(ranked: list[RankedTrack]) -> int:
@@ -203,14 +209,43 @@ def mix_counts(ctx: Context) -> tuple[int, int, int, int, int]:
     return explicit, now, deep, fill, shelf
 
 
+def _apply_now_urgency_overlay(ranked: list[RankedTrack], explicit_ids: set[int]) -> None:
+    """Correct NOW mismatches after distance rings. Neighborhood is unchanged.
+
+    Pins stay NOW (position lock should not dump the box). Loved tracks can
+    wait in DEEP when they are wrong for this moment, but they never become
+    FILL. If those moves would leave NOW empty, keep the most-this-moment one
+    so the matrix always has a NOW box when the neighborhood has tracks.
+    """
+    demoted: list[RankedTrack] = []
+    for item in ranked:
+        if item.track.id in explicit_ids or item.quadrant != Quadrant.NOW:
+            continue
+        if item.track.pinned:
+            continue
+        if item.importance >= _IMPORTANCE_HIGH and item.urgency < _URGENCY_LOW:
+            item.quadrant = Quadrant.DEEP
+            demoted.append(item)
+        elif (
+            item.importance < _IMPORTANCE_HIGH
+            and item.urgency >= _URGENCY_HIGH
+            and not item.track.loved
+        ):
+            item.quadrant = Quadrant.FILL
+            demoted.append(item)
+    now_empty = not any(r.quadrant == Quadrant.NOW for r in ranked)
+    if demoted and now_empty:
+        best = max(demoted, key=lambda r: (r.urgency, r.fit, r.importance))
+        best.quadrant = Quadrant.NOW
+
+
 def classify(tracks: list[Track], ctx: Context, explicit_ids: set[int]) -> list[RankedTrack]:
     """Map tracks onto the Eisenhower grid from the mood-lens neighborhood.
 
-    Importance and urgency used to be the same `fit` number, so anything
-    important was also urgent and DEEP (important, not urgent) stayed empty.
-    Urgency is closeness to the lens. Importance is catalog weight plus being
-    in the wider neighborhood. Nearby tracks are split into inner NOW, ring
-    DEEP, and outer FILL so moving the lens always refills DEEP.
+    Distance rings still assign a default box. Urgency is fit (closeness) times
+    right-now context (mode match, skip pressure, just-heard). Importance is
+    catalog weight. A small overlay then moves NOW mismatches: important-but-
+    not-now → DEEP, filler-but-now → FILL.
     """
     bx, by = band_bias(ctx.band)
     mv, me, _ = mode_bias(ctx.mode)
@@ -233,7 +268,8 @@ def classify(tracks: list[Track], ctx: Context, explicit_ids: set[int]) -> list[
         skips = int(track.skip_count or 0)
         total = max(1, plays + skips)
         skip_ratio = skips / total
-        importance = 0.28 * fit
+        # Keep fit as a light prior only — closeness is not catalog value.
+        importance = 0.12 * fit
         if track.loved:
             importance += 0.42
         importance += 0.22 * min(plays, 10) / 10
@@ -309,6 +345,22 @@ def classify(tracks: list[Track], ctx: Context, explicit_ids: set[int]) -> list[
         # Low steer: further soften urgency so they lose NOW races.
         if steer < STEER_LOW and not track.pinned and not track.loved and track.id not in explicit_ids:
             urgency *= 0.35
+        # Right-now: mode mismatch and a just-heard track wait (DEEP), even on-lens.
+        if track.id not in explicit_ids:
+            if ctx.mode == Mode.CHARGE and track.energy < 0.40:
+                urgency *= 0.42
+            elif ctx.mode == Mode.DIM and track.energy > 0.55:
+                urgency *= 0.42
+            lp = track.last_played
+            if lp is not None:
+                try:
+                    age = time.time() - float(lp)
+                except (TypeError, ValueError):
+                    age = None
+                else:
+                    if 0.0 <= age < _RECENT_PLAYED_S:
+                        urgency *= 0.40
+        urgency = min(1.0, max(0.0, urgency))
         ranked.append(
             RankedTrack(
                 track=track,
@@ -414,10 +466,11 @@ def classify(tracks: list[Track], ctx: Context, explicit_ids: set[int]) -> list[
     for i, item in enumerate(ranked):
         if item.quadrant in (Quadrant.NOW, Quadrant.DEEP):
             continue
-        if item.importance >= 0.42 and distances[i] <= radius * 3.2:
+        if item.importance >= _IMPORTANCE_HIGH and distances[i] <= radius * 3.2:
             item.quadrant = Quadrant.DEEP
 
-    ranked.sort(key=lambda r: (r.fit * 0.7 + r.importance * 0.3), reverse=True)
+    _apply_now_urgency_overlay(ranked, explicit_ids)
+    ranked.sort(key=_base_score, reverse=True)
     return ranked
 
 
