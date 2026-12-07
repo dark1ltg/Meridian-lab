@@ -1,6 +1,6 @@
 # Changelog
 
-All notable Meridian releases are listed here. The stable AppImage is on [Meridian releases](https://github.com/dark1ltg/Meridian/releases). The lab AppImage is on [Meridian-lab releases](https://github.com/dark1ltg/Meridian-lab/releases). The lab v1.3.6 AppImage was refreshed 2026-12-06 and points at the lab `main` tip that day. The stable dark1ltg/Meridian v1.3.6 download is still the October 18, 2026 file.
+All notable Meridian releases are listed here. The stable AppImage is on [Meridian releases](https://github.com/dark1ltg/Meridian/releases). The lab AppImage is on [Meridian-lab releases](https://github.com/dark1ltg/Meridian-lab/releases). The lab v1.3.6 AppImage was refreshed 2026-12-06 and points at `b89149ee75412e97a850d191cef64100dbd21f78` (SHA256 `4d80e607da4d2b783d7f3e8f5ef3532e9e9735b9a4a454f91dbcf3c75a5b8fad`). The stable dark1ltg/Meridian v1.3.6 download is still the October 18, 2026 file.
 
 ## [1.3.6](https://github.com/dark1ltg/Meridian-lab/releases/tag/v1.3.6) — 2026-09-10 (AppImage refreshed 2026-12-06)
 
@@ -8,7 +8,7 @@ Version stays **1.3.6**. This refresh keeps the small LGPL ffmpeg, the time-bar 
 
 ### Lab, published 2026-12-06
 
-These are on lab `main`. The lab AppImage published that day is stamped 2026-12-06 (America/New_York) on the [Meridian-lab releases page](https://github.com/dark1ltg/Meridian-lab/releases).
+These are on lab `main`. The lab AppImage published that day was built from `b89149ee75412e97a850d191cef64100dbd21f78` on 2026-12-06 (America/New_York) and is on the [Meridian-lab releases page](https://github.com/dark1ltg/Meridian-lab/releases). The date stamped on that image is that same Eastern Time day.
 
 - The listen matrix uses both **importance** and **urgency**. Distance to the lens still picks the neighborhood; then NOW mismatches are corrected: important-but-not-now waits in DEEP, light-but-right-now can land in FILL. Pins stay in NOW. Loved songs can wait in DEEP but are not dumped into FILL.
 - Urgency softens when the song fights the mode (calm under Charge, kinetic under Dim) or was just heard in the last two hours. Ranking mixes fit, importance, and urgency so “right now” actually moves the lists and the queue.
@@ -165,7 +165,7 @@ These are on lab `main`. The lab AppImage was built from that tree on 2026-11-04
 
 - AppImage baseline remains Ubuntu 24.04 / glibc 2.38+.
 - The AppImage ships a static **LGPL ffmpeg** for mood analysis and puts it first on PATH. It is decode-only (no libx264, no libx265, no `--enable-gpl`, no nonfree). A source checkout still needs a host ffmpeg. System **libx264** is still required for H.264 playback through Qt’s FFmpeg plugin (not bundled).
-- Release AppImage refreshed **2026-11-19** and published on the Meridian-lab releases page. That image points at `61478807c1356bb5f7211fcbe8714908d283dd32` (SHA256 `558f750efb4b6d5c8bc3a77bde10fafb0e338c81b473c2f0004ca01a16a77306`). It keeps the zoom stops (wide picture, one sharper patch, live stars at 2.4×, ceiling 5×, the wide picture cut out of the close cluster), the time-bar taste ticks, the bundled LGPL ffmpeg, and a star for every song. A close star shows its name. Brightness shows how sure the spot is. Agreeing tastes do not change confidence. A song far from a tight album does not lose confidence or have its steer capped.
+- Release AppImage refreshed **2026-12-06** and published on the Meridian-lab releases page. That image points at `b89149ee75412e97a850d191cef64100dbd21f78` (SHA256 `4d80e607da4d2b783d7f3e8f5ef3532e9e9735b9a4a454f91dbcf3c75a5b8fad`). It keeps the importance × urgency matrix, the zoom stops (wide picture, one sharper patch, live stars at 2.4×, ceiling 5×, the wide picture cut out of the close cluster), the time-bar taste ticks, the bundled LGPL ffmpeg, and a star for every song. A close star shows its name. Brightness shows how sure the spot is. Agreeing tastes do not change confidence. A song far from a tight album does not lose confidence or have its steer capped.
 - **Bug fix:** AppImage AppStream stamp now updates only the newest release row (older history like 1.3.5 stays intact).
 - **Bug fix:** GitHub “Refresh AppImage” workflow no longer fails with Permission denied when writing the SHA256 checksum after a Docker/proot build.
 
