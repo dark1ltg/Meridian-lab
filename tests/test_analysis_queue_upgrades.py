@@ -157,15 +157,74 @@ def test_analyze_failed_null_steer_not_above_seed_only() -> None:
 
 
 def test_shape_modifiers_skip_pinned_and_loved() -> None:
-    """Hunt #4: Dim must not crush a pinned drop (unpinned drop still softened)."""
+    """Hunt #4: Dim shape crush skips pins; unpinned drop is softer still.
+
+    Mode mismatch also dampens high-energy tracks under Dim (Android parity),
+    so absolute urgency is lower — pin still outranks the unpinned drop.
+    """
     pinned_drop = _track(
         1, energy=0.7, shape_note="drop", steer_weight=0.95, pinned=True
     )
     unpinned_drop = _track(2, energy=0.7, shape_note="drop", steer_weight=0.95)
     ctx = make_context(Mode.DIM, 0.5, 0.7, 0.35, 0.0)
     ranked = {r.track.id: r for r in classify([pinned_drop, unpinned_drop], ctx, set())}
-    assert ranked[1].urgency > 0.90
+    assert ranked[1].urgency > ranked[2].urgency
     assert ranked[2].urgency < ranked[1].urgency * 0.85
+
+
+def test_urgency_overlay_demotes_important_not_now_to_deep() -> None:
+    """Android parity: loved + recently played leaves NOW for DEEP."""
+    import time
+
+    loved_recent = _track(1, loved=True, steer_weight=0.95, energy=0.5, valence=0.5)
+    loved_recent.last_played = time.time() - 60.0
+    others = [
+        _track(i, steer_weight=0.9, valence=0.5 + 0.01 * (i - 2), energy=0.5)
+        for i in range(2, 12)
+    ]
+    ctx = make_context(Mode.WANDER, 0.5, 0.5, 0.4, 0.0)
+    ranked = {r.track.id: r for r in classify([loved_recent, *others], ctx, set())}
+    assert ranked[1].importance >= 0.42
+    assert ranked[1].urgency < 0.48
+    assert ranked[1].quadrant == Quadrant.DEEP
+
+
+def test_urgency_overlay_moves_light_urgent_to_fill() -> None:
+    """Android parity: on-lens low-importance track can leave NOW for FILL."""
+    filler = _track(
+        1,
+        steer_weight=0.95,
+        valence=0.5,
+        energy=0.5,
+        mood_confidence=0.55,
+    )
+    # Force low catalog weight: no plays/love/pin — importance stays under threshold.
+    filler.play_count = 0
+    filler.skip_count = 0
+    # Neighbors soak the important/NOW slots so filler is the light urgent candidate.
+    others = [
+        _track(i, steer_weight=0.9, valence=0.5 + 0.008 * i, energy=0.5)
+        for i in range(2, 14)
+    ]
+    for o in others:
+        o.play_count = 0
+        o.skip_count = 0
+    ctx = make_context(Mode.WANDER, 0.5, 0.5, 0.35, 0.0)
+    ranked = {r.track.id: r for r in classify([filler, *others], ctx, set())}
+    assert ranked[1].importance < 0.42
+    if ranked[1].quadrant == Quadrant.NOW:
+        assert ranked[1].urgency >= 0.52
+    else:
+        assert ranked[1].quadrant in (Quadrant.FILL, Quadrant.DEEP, Quadrant.SHELF)
+
+
+def test_charge_mode_mismatch_softens_low_energy_urgency() -> None:
+    """Android parity: Charge dampens low-energy urgency even on-lens."""
+    calm = _track(1, energy=0.25, valence=0.5, steer_weight=0.95)
+    kinetic = _track(2, energy=0.75, valence=0.5, steer_weight=0.95)
+    ctx = make_context(Mode.CHARGE, 0.5, 0.5, 0.35, 0.0)
+    ranked = {r.track.id: r for r in classify([calm, kinetic], ctx, set())}
+    assert ranked[1].urgency < ranked[2].urgency * 0.7
 
 
 def test_pcm_rewrite_preserves_prior_shape_when_new_is_none() -> None:

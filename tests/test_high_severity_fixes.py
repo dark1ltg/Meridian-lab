@@ -385,8 +385,9 @@ def test_queue_prefers_sure_pins_over_low_trust() -> None:
         ranked = classify([sure, scrape], ctx, set())
     by_id = {r.track.id: r for r in ranked}
     # Same distance to lens — sure pin should outrank the dim scrape.
-    score = lambda r: r.fit * 0.7 + r.importance * 0.3
-    assert score(by_id[1]) > score(by_id[2])
+    from meridian.queue_engine import _base_score
+
+    assert _base_score(by_id[1]) > _base_score(by_id[2])
     assert by_id[1].importance > by_id[2].importance
 
 
@@ -434,9 +435,10 @@ def test_queue_closer_dim_competes_vs_farther_sure_focus() -> None:
         ctx = make_context(Mode.FOCUS, 0.5, 0.5, 0.28, 0.0)
         ranked = classify([sure, scrape], ctx, set())
     by_id = {r.track.id: r for r in ranked}
-    score = lambda r: r.fit * 0.7 + r.importance * 0.3
+    from meridian.queue_engine import _base_score
+
     # Closer dim scrape must still win (or tie) the combined ranking.
-    assert score(by_id[2]) >= score(by_id[1]) - 1e-9
+    assert _base_score(by_id[2]) >= _base_score(by_id[1]) - 1e-9
 
 
 def test_queue_confidence_zero_treated_as_unsure() -> None:
